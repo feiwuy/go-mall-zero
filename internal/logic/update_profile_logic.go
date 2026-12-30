@@ -1,0 +1,70 @@
+// Code scaffolded by goctl. Safe to edit.
+// goctl 1.11.0
+
+package logic
+
+import (
+	"context"
+	"errors"
+
+	"go-mall-zero/internal/pkg/utils"
+	"go-mall-zero/internal/svc"
+	"go-mall-zero/internal/types"
+
+	"github.com/go-sql-driver/mysql"
+	"github.com/zeromicro/go-zero/core/logx"
+)
+
+type UpdateProfileLogic struct {
+	logx.Logger
+	ctx    context.Context
+	svcCtx *svc.ServiceContext
+}
+
+func NewUpdateProfileLogic(ctx context.Context, svcCtx *svc.ServiceContext) *UpdateProfileLogic {
+	return &UpdateProfileLogic{
+		Logger: logx.WithContext(ctx),
+		ctx:    ctx,
+		svcCtx: svcCtx,
+	}
+}
+
+func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *types.UpdateProfileResp, err error) {
+	// todo: add your logic here and delete this line
+	result, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
+	if err != nil {
+		return nil, err
+	}
+
+	if result.Username != "" {
+		_, err = l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
+		if err == nil {
+			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
+		}
+		result.Username = req.Username
+		err := l.svcCtx.UserModel.Update(l.ctx, result)
+		if err != nil {
+			if errors.Is(err, &mysql.MySQLError{Number: 1062}) {
+				return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
+			}
+			return nil, err
+		}
+	}
+
+	if result.Password == "" {
+		if utils.CheckPwd(req.OldPwd, result.Password) {
+			return nil, &types.CodeMsg{Code: 401, Msg: "原密码错误"}
+		}
+		if len(req.Password) < 6 {
+			return nil, &types.CodeMsg{Code: 400, Msg: "密码至少6位"}
+		}
+		pwd, _ := utils.HashPwd(req.Password)
+		result.Password = string(pwd)
+		err := l.svcCtx.UserModel.Update(l.ctx, result)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return &types.UpdateProfileResp{Msg: "更改成功"}, nil
+}
