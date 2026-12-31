@@ -55,7 +55,7 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err erro
 	if err != nil {
 		return nil, err
 	}
-	
+
 	hashedToken := utils.HashToken(refreshToken)
 	refreshInsert := model.UserRefreshToken{
 		UserId: user.Id,

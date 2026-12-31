@@ -40,6 +40,11 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
+				Method:  http.MethodPost,
+				Path:    "/user/logout",
+				Handler: LogoutHandler(serverCtx),
+			},
+			{
 				Method:  http.MethodPut,
 				Path:    "/user/update",
 				Handler: UpdateProfileHandler(serverCtx),

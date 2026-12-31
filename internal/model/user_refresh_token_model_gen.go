@@ -30,6 +30,7 @@ type (
 		FindOneByTokenHash(ctx context.Context, tokenHash string) (*UserRefreshToken, error)
 		Update(ctx context.Context, data *UserRefreshToken) error
 		Delete(ctx context.Context, id int64) error
+		DeleteByUserId(ctx context.Context, userId int64) error
 	}
 
 	defaultUserRefreshTokenModel struct {
@@ -57,6 +58,12 @@ func (m *defaultUserRefreshTokenModel) Delete(ctx context.Context, id int64) err
 	query := fmt.Sprintf("delete from %s where `id` = ?", m.table)
 	_, err := m.conn.ExecCtx(ctx, query, id)
 	return err
+}
+
+// 在 customUserRefreshTokenModel 上实现：
+func (m *customUserRefreshTokenModel) DeleteByUserId(ctx context.Context, userId int64) error {
+    _, err := m.conn.ExecCtx(ctx, "delete from user_refresh_token where user_id = ?", userId)
+    return err
 }
 
 func (m *defaultUserRefreshTokenModel) FindOne(ctx context.Context, id int64) (*UserRefreshToken, error) {
