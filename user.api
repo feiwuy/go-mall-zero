@@ -41,8 +41,13 @@ service go_mall {
 
 	@handler Register
 	post /user/register (RegisterReq) returns (RegisterResp)
+}
 
+@server (
+	jwt: Auth
+)
+service go_mall {
 	@handler UpdateProfile
-	post /user/update (UpdateProfileReq) returns (UpdateProfileResp)
+	put /user/update (UpdateProfileReq) returns (UpdateProfileResp)
 }
 
