@@ -81,7 +81,7 @@ func (l *RefershTokenLogic) RefershToken(req *types.RefreshTokenReq) (resp *type
 	refreshInsert := model.UserRefreshToken{
 		UserId: user.Id,
 		TokenHash: newHashedToken,
-		ExpiresAt: time.Now().Add(time.Duration(l.svcCtx.Config.Auth.RefreshExpire) * time.Minute),
+		ExpiresAt: time.Now().Add(time.Duration(l.svcCtx.Config.Auth.RefreshExpire) * time.Second),
 	}
 	_, err = l.svcCtx.RefreshModel.Insert(l.ctx, &refreshInsert)
 	if err != nil {

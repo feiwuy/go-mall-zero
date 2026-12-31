@@ -60,7 +60,7 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err erro
 	refreshInsert := model.UserRefreshToken{
 		UserId: user.Id,
 		TokenHash: hashedToken,
-		ExpiresAt: time.Now().Add(72 * time.Hour),
+		ExpiresAt: time.Now().Add(time.Duration(l.svcCtx.Config.Auth.RefreshExpire) * time.Second),
 	}
 	_, err = l.svcCtx.RefreshModel.Insert(l.ctx, &refreshInsert)
 	if err != nil {
