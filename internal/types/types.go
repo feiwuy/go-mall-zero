@@ -14,6 +14,10 @@ type LoginResp struct {
 	ExpiresIn    int64  `json:"expiresin"`
 }
 
+type RefreshTokenReq struct {
+	RefreshToken string `json:"refreshtoken"`
+}
+
 type RegisterReq struct {
 	Username string `json:"username"`
 	Password string `json:"password"`

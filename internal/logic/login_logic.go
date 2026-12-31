@@ -6,6 +6,7 @@ package logic
 import (
 	"context"
 	"errors"
+	"time"
 
 	"go-mall-zero/internal/model"
 	"go-mall-zero/internal/pkg/utils"
@@ -54,5 +55,17 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err erro
 	if err != nil {
 		return nil, err
 	}
+	
+	hashedToken := utils.HashToken(refreshToken)
+	refreshInsert := model.UserRefreshToken{
+		UserId: user.Id,
+		TokenHash: hashedToken,
+		ExpiresAt: time.Now().Add(72 * time.Hour),
+	}
+	_, err = l.svcCtx.RefreshModel.Insert(l.ctx, &refreshInsert)
+	if err != nil {
+		return nil, err
+	}
+
 	return &types.LoginResp{AccessToken: accessToken, RefreshToken: refreshToken, ExpiresIn: int64(l.svcCtx.Config.Auth.AccessExpire)}, nil
 }

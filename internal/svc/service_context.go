@@ -12,14 +12,16 @@ import (
 )
 
 type ServiceContext struct {
-	Config config.Config
-	UserModel model.UserModel
+	Config       config.Config
+	UserModel    model.UserModel
+	RefreshModel model.UserRefreshTokenModel
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
 	conn := sqlx.NewMysql(c.MysqlConf.DataSource)
 	return &ServiceContext{
-		Config: c,
-		UserModel: model.NewUserModel(conn),
+		Config:       c,
+		UserModel:    model.NewUserModel(conn),
+		RefreshModel: model.NewUserRefreshTokenModel(conn),
 	}
 }

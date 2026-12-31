@@ -32,6 +32,9 @@ type (
 	UpdateProfileResp {
 		Msg string `json:"msg"`
 	}
+	RefreshTokenReq {
+		RefreshToken string `json:"refreshtoken"`
+	}
 )
 
 service go_mall {
@@ -43,6 +46,9 @@ service go_mall {
 
 	@handler Register
 	post /user/register (RegisterReq) returns (RegisterResp)
+
+	@handler RefershToken
+	post /user/refresh (RefreshTokenReq) returns (LoginResp)
 }
 
 @server (

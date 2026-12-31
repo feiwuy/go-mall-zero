@@ -1,3 +1,4 @@
+// Package types storage types
 package types
 
 type CodeMsg struct {

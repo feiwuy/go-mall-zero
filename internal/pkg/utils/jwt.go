@@ -3,6 +3,7 @@ package utils
 
 import (
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"go-mall-zero/internal/svc"
 	"time"
@@ -28,10 +29,10 @@ func GenerateAccessToken(secret string, userID int64, role string) (string, erro
 	now := time.Now()
 	// 载荷里放过期时间和用户名
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"id":       userID,
-		"role": 	role,
-		"iat":		now.Unix(),
-		"exp":      now.Add(time.Hour * 1).Unix(),
+		"id":   userID,
+		"role": role,
+		"iat":  now.Unix(),
+		"exp":  now.Add(time.Hour * 1).Unix(),
 	})
 	signedToken, err := token.SignedString([]byte(secret))
 	return signedToken, err
@@ -45,4 +46,12 @@ func GenerateRefreshToken() (string, error) {
 	}
 	// 转化为64位16进制字符串
 	return hex.EncodeToString(b), nil
+}
+
+func HashToken(refreshToken string) (string) {
+	// hashed, err := bcrypt.GenerateFromPassword([]byte(refreshToken), bcrypt.DefaultCost)
+	// hashedToken := string(hashed)
+	// return hashedToken, err
+	sum := sha256.Sum256([]byte(refreshToken))
+	return hex.EncodeToString(sum[:])
 }

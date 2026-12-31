@@ -44,9 +44,9 @@ func main() {
 		default:
 			// errors.New返回兜底
 			logx.Errorf("internal error: %v", err)
-			return http.StatusInternalServerError, xhttp.BaseResponse[*struct{}] {
-				Code:  500,
-				Msg: "服务器内部错误",
+			return http.StatusInternalServerError, xhttp.BaseResponse[*struct{}]{
+				Code: 500,
+				Msg:  "服务器内部错误",
 			}
 		}
 	})
