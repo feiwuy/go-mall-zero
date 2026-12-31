@@ -51,7 +51,7 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		}
 	}
 
-	if user.Password == "" {
+	if user.Password != "" {
 		if utils.CheckPwd(req.OldPwd, user.Password) {
 			return nil, &types.CodeMsg{Code: 401, Msg: "原密码错误"}
 		}
