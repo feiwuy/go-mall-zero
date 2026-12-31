@@ -35,6 +35,9 @@ type (
 	RefreshTokenReq {
 		RefreshToken string `json:"refreshtoken"`
 	}
+	LogoutResp {
+		Msg string `json:"msg"`
+	}
 )
 
 service go_mall {

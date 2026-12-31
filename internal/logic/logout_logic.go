@@ -29,23 +29,23 @@ func NewLogoutLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LogoutLogi
 	}
 }
 
-func (l *LogoutLogic) Logout(req *types.RefreshTokenReq) error {
+func (l *LogoutLogic) Logout(req *types.RefreshTokenReq) (*types.LogoutResp, error) {
 	// todo: add your logic here and delete this line
 
 	hashedToken := utils.HashToken(req.RefreshToken)
 	refresh, err := l.svcCtx.RefreshModel.FindOneByTokenHash(l.ctx, hashedToken)
 	if err != nil {
 		if errors.Is(err, model.ErrNotFound) {
-			return &types.CodeMsg{Code: 401, Msg: "身份凭证无效,过期或不存在,请重新登录"}
+			return nil, &types.CodeMsg{Code: 401, Msg: "身份凭证无效,过期或不存在,请重新登录"}
 		}
-		return err
+		return nil, err
 	}
 
 	// 旧 refreshToken 删除
 	err = l.svcCtx.RefreshModel.Delete(l.ctx, refresh.Id)
 	if err != nil {
-		return err
+		return nil, err
 	}
 
-	return &types.CodeMsg{Code: 200, Msg: "登出成功"}
+	return &types.LogoutResp{Msg: "登出成功"}, nil
 }

@@ -21,11 +21,11 @@ func LogoutHandler(svcCtx *svc.ServiceContext) http.HandlerFunc {
 		}
 
 		l := logic.NewLogoutLogic(r.Context(), svcCtx)
-		err := l.Logout(&req)
+		resp, err := l.Logout(&req)
 		if err != nil {
 			httpx.ErrorCtx(r.Context(), w, err)
 		} else {
-			httpx.Ok(w)
+			httpx.OkJsonCtx(r.Context(), w, resp)
 		}
 	}
 }
