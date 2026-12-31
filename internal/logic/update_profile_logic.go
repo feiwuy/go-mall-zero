@@ -65,7 +65,7 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 			return nil, err
 		}
 
-		err = l.svcCtx.RefreshModel.DeleteByUserId(l.ctx, user.Id)
+		err = l.svcCtx.RefreshModel.DeleteByUserID(l.ctx, user.Id)
 		if err != nil {
 			return nil, err
 		}
