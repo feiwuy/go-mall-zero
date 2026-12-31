@@ -31,18 +31,18 @@ func NewUpdateProfileLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 
 func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *types.UpdateProfileResp, err error) {
 	// todo: add your logic here and delete this line
-	result, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
+	user, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
 	if err != nil {
 		return nil, err
 	}
 
-	if result.Username != "" {
+	if user.Username != "" {
 		_, err = l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
 		if err == nil {
 			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
 		}
-		result.Username = req.Username
-		err := l.svcCtx.UserModel.Update(l.ctx, result)
+		user.Username = req.Username
+		err := l.svcCtx.UserModel.Update(l.ctx, user)
 		if err != nil {
 			if errors.Is(err, &mysql.MySQLError{Number: 1062}) {
 				return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
@@ -51,16 +51,21 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		}
 	}
 
-	if result.Password == "" {
-		if utils.CheckPwd(req.OldPwd, result.Password) {
+	if user.Password == "" {
+		if utils.CheckPwd(req.OldPwd, user.Password) {
 			return nil, &types.CodeMsg{Code: 401, Msg: "原密码错误"}
 		}
 		if len(req.Password) < 6 {
 			return nil, &types.CodeMsg{Code: 400, Msg: "密码至少6位"}
 		}
 		pwd, _ := utils.HashPwd(req.Password)
-		result.Password = string(pwd)
-		err := l.svcCtx.UserModel.Update(l.ctx, result)
+		user.Password = string(pwd)
+		err := l.svcCtx.UserModel.Update(l.ctx, user)
+		if err != nil {
+			return nil, err
+		}
+
+		err = l.svcCtx.RefreshModel.DeleteByUserId(l.ctx, user.Id)
 		if err != nil {
 			return nil, err
 		}
