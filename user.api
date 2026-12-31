@@ -6,7 +6,9 @@ type (
 		Password string `json:"password"`
 	}
 	LoginResp {
-		Token string `json:"token"`
+		AccessToken  string `json:"accesstoken"`
+		RefreshToken string `json:"refreshtoken"`
+		ExpiresIn    int64  `json:"expiresin"`
 	}
 	UserInfoReq {
 		Id int64 `path:"id"`

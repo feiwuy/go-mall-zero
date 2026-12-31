@@ -17,6 +17,8 @@ type MysqlConf struct {
 }
 
 type Auth struct {
-	AccessSecret string
-	AccessExpire uint64
+	AccessSecret  string
+	AccessExpire  uint64
+	RefreshSecret string
+	RefreshExpire uint64
 }

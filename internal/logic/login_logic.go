@@ -32,7 +32,7 @@ func NewLoginLogic(ctx context.Context, svcCtx *svc.ServiceContext) *LoginLogic 
 func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err error) {
 	// todo: add your logic here and delete this line
 
-	result, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
+	user, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
 	if err != nil {
 		if errors.Is(err, model.ErrNotFound) {
 			return nil, &types.CodeMsg{Code: 401, Msg: "用户名或密码错误"}
@@ -40,13 +40,19 @@ func (l *LoginLogic) Login(req *types.LoginReq) (resp *types.LoginResp, err erro
 		return nil, err
 	}
 
-	if utils.CheckPwd(req.Password, result.Password) {
-		token, err := utils.GetToken(l.svcCtx, result.Username, uint(result.Id))
-		if err != nil {
-			return nil, err
-		}
-		return &types.LoginResp{Token: token}, nil
-	} else {
+	// 检查密码
+	if !utils.CheckPwd(req.Password, user.Password) {
 		return nil, &types.CodeMsg{Code: 401, Msg: "用户名或密码错误"}
 	}
+
+	accessToken, err := utils.GenerateAccessToken(l.svcCtx.Config.Auth.AccessSecret, user.Id, "test_role")
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, err := utils.GenerateRefreshToken()
+	if err != nil {
+		return nil, err
+	}
+	return &types.LoginResp{AccessToken: accessToken, RefreshToken: refreshToken, ExpiresIn: int64(l.svcCtx.Config.Auth.AccessExpire)}, nil
 }
