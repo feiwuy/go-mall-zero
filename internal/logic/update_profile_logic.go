@@ -47,7 +47,7 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		return nil, err
 	}
 
-	if user.Username != "" {
+	if req.Username != "" {
 		_, err = l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
 		if err == nil {
 			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
@@ -62,7 +62,7 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		}
 	}
 
-	if user.Password != "" {
+	if req.Password != "" {
 		if utils.CheckPwd(req.OldPwd, user.Password) {
 			return nil, &types.CodeMsg{Code: 401, Msg: "原密码错误"}
 		}

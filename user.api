@@ -62,6 +62,6 @@ service go_mall {
 	put /user/update (UpdateProfileReq) returns (UpdateProfileResp)
 
 	@handler Logout
-	post /user/logout (RefreshTokenReq)
+	post /user/logout (RefreshTokenReq) returns (LogoutResp)
 }
 
