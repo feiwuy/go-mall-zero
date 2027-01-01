@@ -5,8 +5,10 @@ package logic
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 
+	"go-mall-zero/internal/model"
 	"go-mall-zero/internal/pkg/utils"
 	"go-mall-zero/internal/svc"
 	"go-mall-zero/internal/types"
@@ -31,8 +33,17 @@ func NewUpdateProfileLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upd
 
 func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *types.UpdateProfileResp, err error) {
 	// todo: add your logic here and delete this line
-	user, err := l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
+	// 从中间件获取 userID
+	userID, err := l.ctx.Value("id").(json.Number).Int64()
 	if err != nil {
+		return nil, err
+	}
+
+	user, err := l.svcCtx.UserModel.FindOne(l.ctx, userID)
+	if err != nil {
+		if errors.Is(err, model.ErrNotFound) {
+			return nil, &types.CodeMsg{Code: 401, Msg: "身份凭证无效,过期或不存在,请重新登录"}
+		}
 		return nil, err
 	}
 
