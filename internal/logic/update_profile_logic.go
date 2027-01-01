@@ -53,13 +53,6 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
 		}
 		user.Username = req.Username
-		err := l.svcCtx.UserModel.Update(l.ctx, user)
-		if err != nil {
-			if errors.Is(err, &mysql.MySQLError{Number: 1062}) {
-				return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
-			}
-			return nil, err
-		}
 	}
 
 	if req.Password != "" {
@@ -71,15 +64,19 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		}
 		pwd, _ := utils.HashPwd(req.Password)
 		user.Password = string(pwd)
-		err := l.svcCtx.UserModel.Update(l.ctx, user)
-		if err != nil {
-			return nil, err
-		}
 
 		err = l.svcCtx.RefreshModel.DeleteByUserID(l.ctx, user.Id)
 		if err != nil {
 			return nil, err
 		}
+	}
+
+	err = l.svcCtx.UserModel.Update(l.ctx, user)
+	if err != nil {
+		if errors.Is(err, &mysql.MySQLError{Number: 1062}) {
+			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
+		}
+		return nil, err
 	}
 
 	return &types.UpdateProfileResp{Msg: "更改成功"}, nil
