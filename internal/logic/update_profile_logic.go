@@ -50,7 +50,10 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 	if req.Username != "" && req.Username != user.Username {
 		_, err = l.svcCtx.UserModel.FindOneByUsername(l.ctx, req.Username)
 		if err == nil {
-			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
+			if errors.Is(err, model.ErrNotFound) {
+				return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
+			}
+			return nil, err
 		}
 		user.Username = req.Username
 	}
