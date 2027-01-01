@@ -58,6 +58,8 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		user.Username = req.Username
 	}
 
+	pwdChanged := false
+
 	if req.Password != "" {
 		if !utils.CheckPwd(req.OldPwd, user.Password) {
 			return nil, &types.CodeMsg{Code: 401, Msg: "原密码错误"}
@@ -67,11 +69,7 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 		}
 		pwd, _ := utils.HashPwd(req.Password)
 		user.Password = string(pwd)
-
-		err = l.svcCtx.RefreshModel.DeleteByUserID(l.ctx, user.Id)
-		if err != nil {
-			return nil, err
-		}
+		pwdChanged = true
 	}
 
 	err = l.svcCtx.UserModel.Update(l.ctx, user)
@@ -80,6 +78,13 @@ func (l *UpdateProfileLogic) UpdateProfile(req *types.UpdateProfileReq) (resp *t
 			return nil, &types.CodeMsg{Code: 409, Msg: "该用户名已被占用"}
 		}
 		return nil, err
+	}
+
+	if pwdChanged {
+		err = l.svcCtx.RefreshModel.DeleteByUserID(l.ctx, user.Id)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	return &types.UpdateProfileResp{Msg: "更改成功"}, nil
